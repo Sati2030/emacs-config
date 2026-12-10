@@ -587,12 +587,20 @@ marks issues, =langtool-correct-buffer= steps through fixes, and
 
 ** GLSL
 
-=glsl-mode= picks up =.glsl=, =.vert=, =.frag= and friends, and gives
-syntax highlighting. The language server itself is hooked up under
-the lsp-mode section.
+=glsl-mode= highlights =.glsl=, =.vert=, =.frag= and similar files.
+=my/glsl-quiet-lsp= turns off LSP links, symbol highlighting, code
+actions and lenses in GLSL buffers.
 
 #+begin_src emacs-lisp
-(use-package glsl-mode)
+(defun my/glsl-quiet-lsp ()
+  "Disable the LSP features that glslls does not implement."
+  (setq-local lsp-enable-links nil
+              lsp-enable-symbol-highlighting nil
+              lsp-modeline-code-actions-enable nil
+              lsp-lens-enable nil))
+
+(use-package glsl-mode
+  :hook (glsl-mode . my/glsl-quiet-lsp))
 #+end_src
 
 ** C / C++
@@ -1112,7 +1120,8 @@ at startup.
 
 ** JavaScript
 
-Remaps =js-mode= to =js-ts-mode=, which highlights =${...}= inside
+Remaps =js-mode= and its alias =javascript-mode= (what
+=auto-mode-alist= uses for =.js=) to =js-ts-mode=, which highlights =${...}= inside
 template literals as code. Installs the =javascript= and =jsdoc=
 grammars when missing.
 
@@ -1124,6 +1133,7 @@ JavaScript buffers indent by 2 spaces, without tab characters.
     (treesit-install-language-grammar lang)))
 
 (add-to-list 'major-mode-remap-alist '(js-mode . js-ts-mode))
+(add-to-list 'major-mode-remap-alist '(javascript-mode . js-ts-mode))
 
 (setq js-indent-level 2)
 (add-hook 'js-base-mode-hook (lambda () (setq indent-tabs-mode nil)))
@@ -1533,15 +1543,23 @@ Global editing commands and their bindings.
 
 (defun my/backward-kill-word-on-line ()
   "Like `backward-kill-word', but stop at the start of the line.
-At the start of a line, delete the preceding newline instead."
+At the start of a line, delete the preceding newline.  Whitespace
+reaching back to the start of the line, or spanning two or more
+columns, is deleted on its own without the word before it."
   (interactive)
-  (let ((start (point))
-        (bol (line-beginning-position)))
+  (let* ((start (point))
+         (start-col (current-column))
+         (bol (line-beginning-position)))
     (skip-syntax-backward " " bol)
-    (if (= (point) bol)
-        (delete-char -1)
+    (cond
+     ((= start bol)
+      (delete-char -1))
+     ((or (= (point) bol)
+          (>= (- start-col (current-column)) 2))
+      (delete-region (point) start))
+     (t
       (goto-char (max bol (save-excursion (backward-word 1) (point))))
-      (kill-region (point) start))))
+      (kill-region (point) start)))))
 
 (global-set-key (kbd "s-<backspace>") #'my/backward-kill-word-on-line)
 (global-set-key (kbd "C-<backspace>") #'my/backward-kill-word-on-line)

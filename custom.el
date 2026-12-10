@@ -10,11 +10,11 @@
      default))
  '(package-selected-packages
    '(auctex avy beacon claude-code-ide cmake-mode company counsel
-	    counsel-projectile docker doom-themes ein enlight
-	    exec-path-from-shell flycheck ghostel impatient-mode ivy
-	    langtool lsp-mode lsp-ui magit markdown-mode multiple-cursors
-	    org-modern pdf-tools posframe projectile ripgrep simple-httpd
-	    vterm yasnippet))
+	    counsel-projectile docker doom-themes edit-indirect ein
+	    enlight exec-path-from-shell flycheck ghostel glsl-mode
+	    impatient-mode ivy langtool lsp-mode lsp-ui magit
+	    markdown-mode multiple-cursors org-modern pdf-tools
+	    posframe projectile ripgrep simple-httpd vterm yasnippet))
  '(package-vc-selected-packages
    '((claude-code-ide :url
 		      "https://github.com/manzaltu/claude-code-ide.el"))))
