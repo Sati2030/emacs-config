@@ -1116,12 +1116,17 @@ Remaps =js-mode= to =js-ts-mode=, which highlights =${...}= inside
 template literals as code. Installs the =javascript= and =jsdoc=
 grammars when missing.
 
+JavaScript buffers indent by 2 spaces, without tab characters.
+
 #+begin_src emacs-lisp
 (dolist (lang '(javascript jsdoc))
   (unless (treesit-ready-p lang t)
     (treesit-install-language-grammar lang)))
 
 (add-to-list 'major-mode-remap-alist '(js-mode . js-ts-mode))
+
+(setq js-indent-level 2)
+(add-hook 'js-base-mode-hook (lambda () (setq indent-tabs-mode nil)))
 #+end_src
 
 ** Indenting code inside JavaScript template literals
